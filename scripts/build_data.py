@@ -327,7 +327,11 @@ def colour(rid, i):
     if R[rid]["c"].upper() != "#0F6EB4": return R[rid]["c"]          # a real colour from GRT, if it ever sends one
     return PALETTE[i % len(PALETTE)]
 ridx = {rid: i for i, rid in enumerate(rids)}
-routes_out = [[R[rid]["n"], R[rid]["name"], colour(rid, i), rid, "#FFFFFF"] for i, rid in enumerate(rids)]
+def label(rid):
+    # GRT numbers the ION shuttle 3011 and calls it "301R ION Shuttle": show 301R, as the stops do
+    n, nm = R[rid]["n"], R[rid]["name"]; m = re.match(r"^(\d+[A-Z])\s+(.+)$", nm)
+    return [m.group(1), m.group(2)] if m and n.startswith(re.sub(r"\D", "", m.group(1))) else [n, nm]
+routes_out = [label(rid) + [colour(rid, i), rid, "#FFFFFF"] for i, rid in enumerate(rids)]
 
 # stops: only those in Kitchener-Waterloo (within 300 m of the walking network); index stays the GTFS order
 inside = []; stop_out = []; stop_xy = []; old_to_new = {}
