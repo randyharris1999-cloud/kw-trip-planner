@@ -104,7 +104,7 @@ function decode(){
 const RT = ri => D.transit.routes[ri];
 const regular = ri => /^\d+$/.test(RT(ri)[0]) || /^\d+ U$/.test(RT(ri)[0]);
 const chip = (ri, extra="") => { const R=RT(ri); return `<span class="rchip" style="background:${R[2]};color:${routeInk(R)}${extra}">${esc(R[0])}</span>`; };
-const headText = (day, h) => (D.days[day].headsigns[h] || "").replace(/\bOf Waterloo\b/g, "of Waterloo").replace(/\bUniveristy\b/g, "University");
+const headText = (day, h) => (D.days[day].headsigns[h] || "").replace(/^\d+[A-Z]?\s+/, "").replace(/\bOf Waterloo\b/g, "of Waterloo").replace(/\bUniveristy\b/g, "University");
 const _rs2 = {};
 // per day: route -> Set(stops), stop -> Set(routes), route -> Map(head -> trip count)
 function idx(day){ if(_rs2[day]) return _rs2[day]; const d=D.days[day], c=d.c, rStops=new Map(), sRoutes=Array.from({length:D.stops.length},()=>new Set()), heads=new Map();

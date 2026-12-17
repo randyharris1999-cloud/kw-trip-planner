@@ -197,7 +197,7 @@ function drawBuses(){
   if(show) for(const v of LV.veh){ const id = (v.vehicle && v.vehicle.id) || v.trip?.trip_id; seen.add(id);
     const info = vehicleInfo(v), {R, head, delay} = info, st = observe(v, info);
     const age = LV.vehTs && v.timestamp ? Math.max(0, Math.round((LV.vehTs - v.timestamp))) : null;
-    const tip = `<b>Route ${esc(R[0])} ${esc((head||R[1]))}</b><br>Bus ${esc(v.vehicle?.label || id)}${delay==null? "" : Math.abs(delay)<60? " · on time" : delay>0? ` · ${Math.round(delay/60)} min late` : ` · ${-Math.round(delay/60)} min early`}${age!=null? `<br><span style="color:var(--muted)">GPS fix ${age}s old${st.mode==="route" ? " · moving along its route" : ""}</span>` : ""}`;
+    const tip = `<b>Route ${esc(R[0])} ${esc((head||R[1]).replace(/^\d+[A-Z]?\s+/, ""))}</b><br>Bus ${esc(v.vehicle?.label || id)}${delay==null? "" : Math.abs(delay)<60? " · on time" : delay>0? ` · ${Math.round(delay/60)} min late` : ` · ${-Math.round(delay/60)} min early`}${age!=null? `<br><span style="color:var(--muted)">GPS fix ${age}s old${st.mode==="route" ? " · moving along its route" : ""}</span>` : ""}`;
     let mk = LV.markers.get(id);
     if(!mk || mk._route !== R[0]){ if(mk) LV.layer.removeLayer(mk);
       const start = st.mode==="route" && st.sDisp!=null ? pointAt(st.g, st.sDisp) : {lat:st.dLat, lon:st.dLon};
