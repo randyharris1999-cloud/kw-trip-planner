@@ -1,25 +1,68 @@
-# KW Trip Planner
+# KW Transit Planner
 
-Mobile web app (Leaflet) for planning walk + bus + ION trips in Kitchener and Waterloo, Ontario.
-Same app, look and symbology as the Guelph Trip Planner — only the data sources change.
+Plan a trip, look up any route or stop, and watch Grand River Transit's buses and ION move in Kitchener-Waterloo. It's a copy of the Guelph Transit Planner (same look, same features), running on Region of Waterloo open data and GRT's schedule and live feeds.
 
-* **Streets, trails, addresses** – Region of Waterloo Open Data (ArcGIS REST, loaded live and paged past the
-  1,000-record limit; filtered to Kitchener + Waterloo in `js/config.js` → `municipalities`).
-* **Transit** – Grand River Transit GTFS (`data/gtfs/*.json`, built with `scripts/build_gtfs.py`).
-  The **Update GRT schedule** GitHub Action rebuilds it every Monday, or run it any time from the Actions tab.
-* **Bus positions & alerts** – live GRT GTFS-Realtime feed via a Cloudflare Worker relay (`worker/`),
-  refreshed every 15 s. With no relay set, the app runs on the timetable alone.
-* **Live location** – tap the locate button for a blue "you are here" dot with an accuracy ring and heading
-  that follows you as you move (and becomes the trip start). Drag the map to stop following; tap again to re-centre.
-  Needs HTTPS (GitHub Pages is fine) and the phone's location permission.
-* **Walk area** – 5-minute walkshed over the street + trail network (`walkshedMinutes` in `js/config.js`).
+## What it does
 
-## Rebuild the GTFS data by hand
+The same as Guelph Transit Planner:
+
+- **Plan**: the trip plans itself once both ends are filled in. Type an address, a stop number, a stop name or a station (such as Fairway Station: the planner uses whichever of its stops suits the trip), use your location, or tap the map. Up to three bus options plus walking, with step-by-step legs, transfers and live delays. One-tap trips **To UW** (University of Waterloo Station) and **To Downtown** (Kitchener Central Station).
+- **Buses**: every route as a colour-coded number with a count of its buses on the road, each direction with its stops and the next bus at each, and next departures at any stop with live delays.
+- **Map**: live buses and ION trains, updated every 15 seconds and animated along their routes. All routes drawn faded; the ones you've picked stand out.
+- **Day, sunset and night looks** that follow the sun over Kitchener-Waterloo.
+- Add it to a phone's home screen to use it like an app.
+
+## Where the data comes from
+
+| Data | Source | Updates |
+|---|---|---|
+| Schedule, stops, routes | GRT GTFS: `webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1` | Every Monday (GitHub Action) |
+| Live buses and ION, predictions, alerts | GRT GTFS-realtime (`…/api/vehiclepositions`, `…/tripupdates`, `…/alerts`) through the Cloudflare Worker in `worker/` | Live, every 15 to 120 s |
+| Streets, trails, addresses | Region of Waterloo Open Data | Every Monday (GitHub Action) |
+| Walkways and pathways | City of Kitchener Walkability layer, City of Waterloo Trails and Pathways | Every Monday (GitHub Action) |
+
+Only Kitchener and Waterloo are on the map. GRT stops more than 300 m from a Kitchener or Waterloo street (Cambridge, the townships) are left out.
+
+ION trains (route 301) show only when GRT's schedule includes them. When ION is replaced by shuttles, the schedule carries 301R ION Shuttle instead.
+
+Route colours: GRT's schedule gives every route the same blue, so the app gives each route its own colour from a fixed palette (ION light rail dark blue, ION bus lighter blue).
+
+## Still to add
+
+The basemap layers are empty for now: `data/buildings.json`, `data/water.json`, `data/trees.json` and `data/places.json` (parks, schools, libraries, shops and so on). The app draws streets and trails without them. The build never overwrites these files, so they can be filled in later in the same formats as 15-Minute Guelph's (`build_extra.py` and `build_data.py` there).
+
+## What's in the folder
+
+| Path | What it is |
+|---|---|
+| `index.html` | The app, built from `src/` |
+| `config.js` | Live-data setting: the relay address |
+| `src/` | App source in numbered parts (styles, layout, map, planner, live buses) |
+| `scripts/build_gtfs.py` | GRT GTFS → `data/gtfs/*.json` |
+| `scripts/fetch_region.py` | Downloads the Region and City layers into `sources/` |
+| `scripts/build_data.py` | Builds `data/graph.json`, `addresses.json`, `streetnames.json` and `transit.json` |
+| `scripts/build_html.py` | Joins `src/` into `index.html` |
+| `scripts/build_icons.py` | Makes `icons/` and `manifest.webmanifest` (needs Playwright) |
+| `data/build-log.txt` | What the last data build found (counts, field names, service days) |
+| `worker/`, `wrangler.toml` | The Cloudflare Worker that relays GRT's live feeds (GRT's feed doesn't allow browsers to read it directly) |
+| `.github/workflows/gtfs.yml` | The weekly data build |
+
+## Editing
+
+Change files in `src/`, then run `python scripts/build_html.py` to rebuild `index.html`. To rebuild the data by hand:
+
 ```
 unzip GRT_GTFS.zip -d gtfs
 python3 scripts/build_gtfs.py gtfs data/gtfs
+python3 scripts/fetch_region.py sources
+python3 scripts/build_data.py sources data
+python3 scripts/build_html.py
 ```
 
-Deep link example: `?from=200 King St W&to=200 University Ave W`
+Or run **Update GRT schedule and map data** from the Actions tab.
 
-Basemap © OpenStreetMap contributors. Data: Region of Waterloo Open Data, Grand River Transit. Created by Randy Harris.
+Links can be shared: `?from=200 King Street West&to=stop 1078`, `?tab=routes&route=7`, `?tab=stops&stop=1000`.
+
+## Copyright
+
+© 2026 Randy Harris. All rights reserved. See `LICENSE`. An independent project built on open data. Not an official Region of Waterloo or Grand River Transit service.
