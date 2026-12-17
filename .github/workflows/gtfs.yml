@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/build_data.py', 'scripts/fetch_region.py', 'scripts/build_gtfs.py', '.github/workflows/gtfs.yml']
+    paths: ['scripts/build_data.py', 'scripts/merge_gtfs.py', 'scripts/fetch_region.py', 'scripts/build_gtfs.py', '.github/workflows/gtfs.yml']
 permissions:
   contents: write
 concurrency: { group: data-build, cancel-in-progress: false }
@@ -15,13 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download GRT GTFS
+      - name: Download GRT GTFS (buses and ION light rail)
         run: |
-          for u in https://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1 \
-                   http://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1; do
-            curl -fsSL --retry 3 -m 120 -o gtfs.zip "$u" && unzip -tq gtfs.zip && break
+          for n in 1 2; do
+            for u in https://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/$n \
+                     http://webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/$n; do
+              curl -fsSL --retry 3 -m 120 -o gtfs$n.zip "$u" && unzip -tq gtfs$n.zip && break
+            done
+            unzip -o -q gtfs$n.zip -d gtfs$n
           done
-          unzip -o -q gtfs.zip -d gtfs
+          python3 scripts/merge_gtfs.py gtfs gtfs1 gtfs2 | tee merge.log
       - name: Build schedule JSON
         run: python3 scripts/build_gtfs.py gtfs data/gtfs
       - name: Download Region of Waterloo and City layers
@@ -32,7 +35,7 @@ jobs:
         run: python3 scripts/build_html.py
       - name: Commit if changed
         run: |
-          { echo "Data build $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat fetch.log; echo; cat build.log; } > data/build-log.txt
+          { echo "Data build $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat merge.log; echo; cat fetch.log; echo; cat build.log; } > data/build-log.txt
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add data index.html
           git diff --cached --quiet || (git commit -m "Update GRT schedule and map data" && git push)

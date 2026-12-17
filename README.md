@@ -16,14 +16,15 @@ The same as Guelph Transit Planner:
 
 | Data | Source | Updates |
 |---|---|---|
-| Schedule, stops, routes | GRT GTFS: `webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1` | Every Monday (GitHub Action) |
-| Live buses and ION, predictions, alerts | GRT GTFS-realtime (`…/api/vehiclepositions`, `…/tripupdates`, `…/alerts`) through the Cloudflare Worker in `worker/` | Live, every 15 to 120 s |
+| Schedule, stops, routes | GRT GTFS, two feeds joined by `scripts/merge_gtfs.py`: buses `webapps.regionofwaterloo.ca/api/grt-routes/api/staticfeeds/1`, ION light rail `…/staticfeeds/2` | Every Monday (GitHub Action) |
+| Live buses and ION, predictions | GRT GTFS-realtime: buses `…/api/vehiclepositions/1` and `…/tripupdates/1`, ION `…/vehiclepositions/2` and `…/tripupdates/2`, joined by the Cloudflare Worker in `worker/` | Live, every 15 to 30 s |
+| Service alerts | GRT GTFS-realtime `…/api/alerts` through the same Worker | Every 2 minutes |
 | Streets, trails, addresses | Region of Waterloo Open Data | Every Monday (GitHub Action) |
 | Walkways and pathways | City of Kitchener Walkability layer, City of Waterloo Trails and Pathways | Every Monday (GitHub Action) |
 
 Only Kitchener and Waterloo are on the map. GRT stops more than 300 m from a Kitchener or Waterloo street (Cambridge, the townships) are left out.
 
-ION trains (route 301) show only when GRT's schedule includes them. When ION is replaced by shuttles, the schedule carries 301R ION Shuttle instead.
+GRT's old combined live feeds (`…/api/vehiclepositions` and `…/tripupdates` with no number) stopped updating on Feb 16, 2026. Use the numbered ones above.
 
 Route colours: GRT's schedule gives every route the same blue, so the app gives each route its own colour from a fixed palette (ION light rail dark blue, ION bus lighter blue).
 
@@ -38,6 +39,7 @@ The basemap layers are empty for now: `data/buildings.json`, `data/water.json`, 
 | `index.html` | The app, built from `src/` |
 | `config.js` | Live-data setting: the relay address |
 | `src/` | App source in numbered parts (styles, layout, map, planner, live buses) |
+| `scripts/merge_gtfs.py` | Joins GRT's bus and ION schedules |
 | `scripts/build_gtfs.py` | GRT GTFS → `data/gtfs/*.json` |
 | `scripts/fetch_region.py` | Downloads the Region and City layers into `sources/` |
 | `scripts/build_data.py` | Builds `data/graph.json`, `addresses.json`, `streetnames.json` and `transit.json` |
@@ -52,7 +54,8 @@ The basemap layers are empty for now: `data/buildings.json`, `data/water.json`, 
 Change files in `src/`, then run `python scripts/build_html.py` to rebuild `index.html`. To rebuild the data by hand:
 
 ```
-unzip GRT_GTFS.zip -d gtfs
+unzip bus.zip -d gtfs1; unzip ion.zip -d gtfs2
+python3 scripts/merge_gtfs.py gtfs gtfs1 gtfs2
 python3 scripts/build_gtfs.py gtfs data/gtfs
 python3 scripts/fetch_region.py sources
 python3 scripts/build_data.py sources data

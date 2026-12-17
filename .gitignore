@@ -6,3 +6,6 @@ desktop.ini
 sources/
 gtfs/
 gtfs.zip
+gtfs1/
+gtfs2/
+*.zip
