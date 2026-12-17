@@ -1,4 +1,13 @@
-Data build 2026-12-17 05:28 UTC
+Data build 2026-12-17 06:03 UTC
+
+agency.txt: 1 rows
+calendar_dates.txt: 12986 rows
+fare_attributes.txt: 1 rows
+routes.txt: 54 rows
+shapes.txt: 51112 rows
+stop_times.txt: 1009486 rows
+stops.txt: 2338 rows
+trips.txt: 35028 rows
 
 streets: 10614 features; fields: AADT, BikeLanes, CartoClass, ConditionRating, Connector, ConstructionYear, CreatedDate, CrossFrom, CrossTo, DividedRoad, Down1_Truck, Down2_Trucks, Down3_Trucks, Down4_Trucks, FlowDirection, FullStreetName, Lane_km, LastEditDate, LeftFrom, LeftMunicipality, LeftParity, LeftSettlement, LeftTo, Length, LifeStatus, MTO_Class, MaintainedBy, MaintenanceLanes, MaintenanceYard, NumberofLanes, OBJECTID, OwnedBy, PublicAccess, RMWID, RightFrom, RightMunicipality, RightParity, RightSettlement, RightTo, RoadNumber, RoadOrder, Roundabout, SHAPE.STLength(), ShowAtRegionalScale, SnowPlowRoute, SpeedZone, StreetNameID, SurfaceType, SurfaceWidth, WinterMaintenace
 trails: 1175 features; fields: InstallDate, Length_m, LifeStatus, MaintainedBy, Municipality, OBJECTID, Obstructions, OnOffRoad, OwnedBy, RMWID, SHAPE.STLength(), Settlement, Streetname, SurfaceMaterial, TrailName, TrailType, Width_m
@@ -18,13 +27,9 @@ streetnames.json 630 KB
 street names 2730 ['Braeburn Pl', 'Craigleith Dr', 'Sunshine Ave', 'Winder Heights Pl', 'Roxton Dr', 'Branstone Dr'] freeway/ramp pieces 246
 addresses.json 4747 KB
 addresses 101786 ['1 Benninger Drive', '1 Blue Springs Drive', '1 Bridge Street East'] names shared by both cities: 31
-service days {'weekday': '20261217', 'saturday': '20261219', 'sunday': '20261220'} {'weekday': 4163, 'saturday': 2846, 'sunday': 2314}
-stops 1540 of 2292 (the rest are outside Kitchener-Waterloo)
-weekday 20261217 trips 3344 connections 84996
-saturday 20261219 trips 2195 connections 59929
-sunday 20261220 trips 1905 connections 51769
-transit.json 5496 KB
-places.json 0 KB
-trees.json 0 KB
-buildings.json 0 KB
-water.json 0 KB
+service days {'weekday': '20261217', 'saturday': '20261219', 'sunday': '20261220'} {'weekday': 4359, 'saturday': 2991, 'sunday': 2446}
+stops 1572 of 2324 (the rest are outside Kitchener-Waterloo)
+weekday 20261217 trips 3540 connections 87934
+saturday 20261219 trips 2340 connections 62104
+sunday 20261220 trips 2037 connections 53747
+transit.json 5706 KB
