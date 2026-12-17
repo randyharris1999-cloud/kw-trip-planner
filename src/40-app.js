@@ -8,6 +8,8 @@ let D = {}, map, base, legend, pins = {}, meMarker = null, meCircle = null;
 /* ---------- data ---------- */
 // file sizes in bytes, written in by scripts/build_html.py so the loading screen can show real progress
 const DATA_BYTES = /*DATA_BYTES*/{};
+// a fingerprint of the data files (also written in by build_html.py): a new data build gets new addresses, so phones never reuse an old copy
+const DATA_VER = /*DATA_VER*/"";
 const SPL = { got:0, sum:Object.values(DATA_BYTES).reduce((a,b) => a+b, 0) };
 function splashAdd(n){ SPL.got += n; const f = $("splashFill"); if(f && SPL.sum) f.style.transform = `scaleX(${Math.min(1, SPL.got/SPL.sum).toFixed(3)})`; }
 function hideSplash(){ const s = $("splash"); if(!s) return; splashAdd(SPL.sum);
@@ -16,7 +18,7 @@ function splashError(){ $("splashMsg").textContent = "Couldn't load the map data
   $("splashRetry").hidden = false; $("splashRetry").onclick = () => location.reload(); }
 // fetch a data file, counting bytes as they arrive
 async function getData(n){
-  const r = await fetch("data/" + n + ".json"); if(!r.ok) throw new Error(n);
+  const r = await fetch("data/" + n + ".json" + (DATA_VER ? "?v=" + DATA_VER : "")); if(!r.ok) throw new Error(n);
   if(!r.body || !r.body.getReader){ const j = await r.json(); splashAdd(DATA_BYTES[n] || 0); return j; }
   const rd = r.body.getReader(), parts = []; let len = 0;
   for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); len += value.length; splashAdd(value.length); }

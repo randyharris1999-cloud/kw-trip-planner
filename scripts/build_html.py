@@ -11,6 +11,11 @@ sizes = {n: os.path.getsize(os.path.join(root, "data", n + ".json")) for n in
          ["graph","places","addresses","trees","transit","buildings","water","streetnames","elev"] if os.path.exists(os.path.join(root, "data", n + ".json"))}
 assert "/*DATA_BYTES*/{}" in body
 body = body.replace("/*DATA_BYTES*/{}", json.dumps(sizes, separators=(",", ":")))
+import hashlib
+h = hashlib.md5()
+for n in sorted(sizes): h.update(open(os.path.join(root, "data", n + ".json"), "rb").read())
+assert '/*DATA_VER*/""' in body
+body = body.replace('/*DATA_VER*/""', json.dumps(h.hexdigest()[:10]))
 # "Add to Home Screen": manifest, icons and iPhone launch images (made by scripts/build_icons.py)
 pwa = ('<link rel="manifest" href="manifest.webmanifest">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
        '<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">\n'
