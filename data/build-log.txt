@@ -1,0 +1,30 @@
+Data build 2026-12-17 05:28 UTC
+
+streets: 10614 features; fields: AADT, BikeLanes, CartoClass, ConditionRating, Connector, ConstructionYear, CreatedDate, CrossFrom, CrossTo, DividedRoad, Down1_Truck, Down2_Trucks, Down3_Trucks, Down4_Trucks, FlowDirection, FullStreetName, Lane_km, LastEditDate, LeftFrom, LeftMunicipality, LeftParity, LeftSettlement, LeftTo, Length, LifeStatus, MTO_Class, MaintainedBy, MaintenanceLanes, MaintenanceYard, NumberofLanes, OBJECTID, OwnedBy, PublicAccess, RMWID, RightFrom, RightMunicipality, RightParity, RightSettlement, RightTo, RoadNumber, RoadOrder, Roundabout, SHAPE.STLength(), ShowAtRegionalScale, SnowPlowRoute, SpeedZone, StreetNameID, SurfaceType, SurfaceWidth, WinterMaintenace
+trails: 1175 features; fields: InstallDate, Length_m, LifeStatus, MaintainedBy, Municipality, OBJECTID, Obstructions, OnOffRoad, OwnedBy, RMWID, SHAPE.STLength(), Settlement, Streetname, SurfaceMaterial, TrailName, TrailType, Width_m
+addresses: 101786 features; fields: FullAddress, Municipality
+paths_kitchener: 15393 features; fields: CATEGORY, FEATURE_TYPE, SUBCATEGORY
+paths_waterloo: 1576 features; fields: PATH_TYPE
+
+street name field: FullStreetName | CartoClass values: {'Local Street': 5943, 'Arterial': 1903, 'Collector': 1806, 'Private': 665, 'Ramp': 152, 'Freeway': 94, 'Rapid Transit': 25, 'Turning Lane': 17, 'Alleyway / Lane': 5, 'Cul-de-Sac': 4}
+lines 29346 {'Local': 6551, 'Collector': 1806, 'Arterial': 1903, 'Trail': 9603, 'Link': 9483}
+vertices 164415
+dangle links 6401
+crossings noded 12165
+pieces 75 largest 173349 of 176579
+nodes 41013 edges 61894
+graph.json 3152 KB
+streetnames.json 630 KB
+street names 2730 ['Braeburn Pl', 'Craigleith Dr', 'Sunshine Ave', 'Winder Heights Pl', 'Roxton Dr', 'Branstone Dr'] freeway/ramp pieces 246
+addresses.json 4747 KB
+addresses 101786 ['1 Benninger Drive', '1 Blue Springs Drive', '1 Bridge Street East'] names shared by both cities: 31
+service days {'weekday': '20261217', 'saturday': '20261219', 'sunday': '20261220'} {'weekday': 4163, 'saturday': 2846, 'sunday': 2314}
+stops 1540 of 2292 (the rest are outside Kitchener-Waterloo)
+weekday 20261217 trips 3344 connections 84996
+saturday 20261219 trips 2195 connections 59929
+sunday 20261220 trips 1905 connections 51769
+transit.json 5496 KB
+places.json 0 KB
+trees.json 0 KB
+buildings.json 0 KB
+water.json 0 KB
