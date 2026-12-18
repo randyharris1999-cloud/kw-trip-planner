@@ -31,7 +31,7 @@ html,body{{margin:0;width:{w}px;height:{h}px;background:{BG};font-family:"Inter"
 h1{{font-weight:700;font-size:29px;letter-spacing:-.4px;line-height:1;margin:6px 0 0;color:{INK}}} h1 span{{color:{ACCENT_TEXT}}}
 small{{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:{MUTED};font-size:12px}}
 </style></head><body><div class="s"><div class="in">{icon_svg(True)}<h1>KW <span>Transit Planner</span></h1></div>
-<small>© 2026 Randy Harris</small></div></body></html>"""
+<small>Created by Randy Harris</small></div></body></html>"""
 
 with sync_playwright() as p:
     b = p.chromium.launch()
