@@ -29,6 +29,7 @@ def build(SRC, OUT, g):
         return rings
     def polys_of(el):
         """[(outer, [holes])] in lon/lat"""
+        if el["type"] == "poly": return [([tuple(p) for p in poly[0]], [[tuple(p) for p in h] for h in poly[1:]]) for poly in el["polys"] if poly and len(poly[0]) >= 4]
         if el["type"] == "way":
             pts = way_pts(el)
             return [(pts, [])] if len(pts) >= 4 and pts[0] == pts[-1] else []
@@ -52,6 +53,8 @@ def build(SRC, OUT, g):
         return 0.5 * abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(xy, xy[1:] + xy[:1])))
     def centre(el):
         if el["type"] == "node": return el["lon"], el["lat"]
+        if el["type"] == "poly":
+            r = el["polys"][0][0]; return sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r)
         b = el.get("bounds")
         if b: return (b["minlon"] + b["maxlon"]) / 2, (b["minlat"] + b["maxlat"]) / 2
         pts = way_pts(el) or [p for m in el.get("members", []) for p in way_pts(m)]

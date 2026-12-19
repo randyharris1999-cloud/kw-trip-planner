@@ -21,7 +21,7 @@ The same as Guelph Transit Planner:
 | Service alerts | GRT GTFS-realtime `…/api/alerts` through the same Worker | Every 2 minutes |
 | Streets, trails, addresses | Region of Waterloo Open Data | Every Monday (GitHub Action) |
 | Walkways and pathways | City of Kitchener Walkability layer, City of Waterloo Trails and Pathways | Every Monday (GitHub Action) |
-| Businesses and places (search and the Layers menu), buildings, water, parks, trees | © OpenStreetMap contributors (ODbL), through Overpass: `scripts/fetch_osm.py`, built by `scripts/osm_layers.py` | Every Monday (GitHub Action) |
+| Businesses and places (search and the Layers menu), buildings, water, parks, trees | © OpenStreetMap contributors (ODbL): Geofabrik's daily Ontario file, cut to Kitchener-Waterloo with osmium in the GitHub Action, read by `scripts/fetch_osm.py`, built by `scripts/osm_layers.py` | Every Monday (GitHub Action) |
 
 Only Kitchener and Waterloo are on the map. GRT stops more than 300 m from a Kitchener or Waterloo street (Cambridge, the townships) are left out.
 
@@ -47,7 +47,7 @@ Buildings, water, parks and trees come from OpenStreetMap for now. Any of them c
 | `scripts/merge_gtfs.py` | Joins GRT's bus and ION schedules |
 | `scripts/build_gtfs.py` | GRT GTFS → `data/gtfs/*.json` |
 | `scripts/fetch_region.py` | Downloads the Region and City layers into `sources/` |
-| `scripts/fetch_osm.py` | Downloads OpenStreetMap data into `sources/` |
+| `scripts/fetch_osm.py` | Reads the OpenStreetMap cut-out the Action makes |
 | `scripts/build_data.py` | Builds `data/graph.json`, `addresses.json`, `streetnames.json` and `transit.json` |
 | `scripts/osm_layers.py` | Builds `data/places.json`, `buildings.json`, `water.json` and `trees.json` from OpenStreetMap |
 | `scripts/build_html.py` | Joins `src/` into `index.html` |

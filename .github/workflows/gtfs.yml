@@ -1,6 +1,6 @@
 # Rebuilds the app's data every Monday (and on demand from the Actions tab, or when the build scripts change):
 # the GRT schedule, the Kitchener-Waterloo walking network, addresses and street names, OpenStreetMap places
-# and basemap layers, then index.html.
+# and basemap layers (from Geofabrik's Ontario file), then index.html.
 name: Update GRT schedule and map data
 on:
   schedule: [{ cron: '17 9 * * 1' }]
@@ -30,15 +30,25 @@ jobs:
         run: python3 scripts/build_gtfs.py gtfs data/gtfs
       - name: Download Region of Waterloo and City layers
         run: python3 scripts/fetch_region.py sources 2>&1 | tee fetch.log
-      - name: Download OpenStreetMap data (businesses, places, buildings, water, parks)
-        run: python3 scripts/fetch_osm.py sources 2>&1 | tee osm.log
+      - name: Download OpenStreetMap (Geofabrik's Ontario file) and cut out Kitchener-Waterloo
+        continue-on-error: true   # a bad download keeps last week's businesses, buildings, water and parks
+        run: |
+          set -o pipefail
+          { sudo apt-get install -y -qq osmium-tool >/dev/null
+            curl -fsSL --retry 3 -m 900 -o ontario.osm.pbf https://download.geofabrik.de/north-america/canada/ontario-latest.osm.pbf
+            osmium extract -b -80.64,43.36,-80.37,43.545 --strategy=smart ontario.osm.pbf -o kw.osm.pbf --overwrite
+            osmium tags-filter kw.osm.pbf nwr/building -o b.osm.pbf --overwrite
+            osmium export b.osm.pbf --geometry-types=polygon -f geojsonseq -o sources/osm_buildings.geojsonseq --overwrite
+            osmium tags-filter kw.osm.pbf nwr/natural=water,tree nwr/waterway=riverbank,river,stream,canal nwr/leisure nwr/amenity nwr/shop nwr/office nwr/healthcare nwr/craft nwr/tourism n/emergency=defibrillator -o o.osm.pbf --overwrite
+            osmium export o.osm.pbf -f geojsonseq -o sources/osm_other.geojsonseq --overwrite
+            python3 scripts/fetch_osm.py sources; } 2>&1 | tee osm.log
       - name: Build map and transit data
         run: python3 scripts/build_data.py sources data 2>&1 | tee build.log
       - name: Build index.html
         run: python3 scripts/build_html.py
       - name: Commit if changed
         run: |
-          { echo "Data build $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat merge.log; echo; cat fetch.log; echo; cat osm.log; echo; cat build.log; } > data/build-log.txt
+          { echo "Data build $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat merge.log; echo; cat fetch.log; echo; cat osm.log 2>/dev/null; echo; cat build.log; } > data/build-log.txt
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add data index.html
           git diff --cached --quiet || (git commit -m "Update GRT schedule and map data" && git push)
