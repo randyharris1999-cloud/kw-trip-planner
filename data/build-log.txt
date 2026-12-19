@@ -1,4 +1,4 @@
-Data build 2026-12-17 16:58 UTC
+Data build 2026-12-19 00:27 UTC
 
 agency.txt: 1 rows
 calendar_dates.txt: 12986 rows
@@ -15,6 +15,14 @@ addresses: 101786 features; fields: FullAddress, Municipality
 paths_kitchener: 15393 features; fields: CATEGORY, FEATURE_TYPE, SUBCATEGORY
 paths_waterloo: 1576 features; fields: PATH_TYPE
 
+  osm_buildings: https://overpass-api.de/api/interpreter failed (HTTP Error 502: Bad Gateway); retrying
+  osm_buildings: https://overpass.kumi.systems/api/interpreter failed (Expecting value: line 1 column 1 (char 0)); retrying
+  osm_buildings: https://overpass.private.coffee/api/interpreter failed (Expecting value: line 1 column 1 (char 0)); retrying
+  osm_buildings: https://overpass-api.de/api/interpreter failed (HTTP Error 504: Gateway Timeout); retrying
+  osm_buildings: https://overpass.kumi.systems/api/interpreter failed (Expecting value: line 1 column 1 (char 0)); retrying
+  osm_buildings: https://overpass.private.coffee/api/interpreter failed (Expecting value: line 1 column 1 (char 0)); retrying
+osm_buildings: every Overpass server failed
+
 street name field: FullStreetName | CartoClass values: {'Local Street': 5943, 'Arterial': 1903, 'Collector': 1806, 'Private': 665, 'Ramp': 152, 'Freeway': 94, 'Rapid Transit': 25, 'Turning Lane': 17, 'Alleyway / Lane': 5, 'Cul-de-Sac': 4}
 lines 29346 {'Local': 6551, 'Collector': 1806, 'Arterial': 1903, 'Trail': 9603, 'Link': 9483}
 vertices 164415
@@ -27,9 +35,10 @@ streetnames.json 630 KB
 street names 2730 ['Braeburn Pl', 'Craigleith Dr', 'Sunshine Ave', 'Winder Heights Pl', 'Roxton Dr', 'Branstone Dr'] freeway/ramp pieces 246
 addresses.json 4747 KB
 addresses 101786 ['1 Benninger Drive', '1 Blue Springs Drive', '1 Bridge Street East'] names shared by both cities: 31
-service days {'weekday': '20261217', 'saturday': '20261219', 'sunday': '20261220'} {'weekday': 4359, 'saturday': 2991, 'sunday': 2446}
+service days {'weekday': '20261222', 'saturday': '20261219', 'sunday': '20261220'} {'weekday': 4242, 'saturday': 2991, 'sunday': 2446}
 stops 1572 of 2324 (the rest are outside Kitchener-Waterloo)
-weekday 20261217 trips 3540 connections 87934
+weekday 20261222 trips 3423 connections 85770
 saturday 20261219 trips 2340 connections 62104
 sunday 20261220 trips 2037 connections 53747
-transit.json 5706 KB
+transit.json 5651 KB
+no OpenStreetMap sources: basemap layers left as they are
