@@ -34,7 +34,7 @@ jobs:
         continue-on-error: true   # a bad download keeps last week's businesses, buildings, water and parks
         run: |
           set -o pipefail
-          { sudo apt-get install -y -qq osmium-tool >/dev/null
+          { sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq osmium-tool >/dev/null
             curl -fsSL --retry 3 -m 900 -o ontario.osm.pbf https://download.geofabrik.de/north-america/canada/ontario-latest.osm.pbf
             osmium extract -b -80.64,43.36,-80.37,43.545 --strategy=smart ontario.osm.pbf -o kw.osm.pbf --overwrite
             osmium tags-filter kw.osm.pbf nwr/building -o b.osm.pbf --overwrite
