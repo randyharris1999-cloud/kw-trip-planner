@@ -1,4 +1,4 @@
-Data build 2026-12-19 00:46 UTC
+Data build 2026-12-19 01:14 UTC
 
 agency.txt: 1 rows
 calendar_dates.txt: 12986 rows
@@ -15,27 +15,21 @@ addresses: 101786 features; fields: FullAddress, Municipality
 paths_kitchener: 15393 features; fields: CATEGORY, FEATURE_TYPE, SUBCATEGORY
 paths_waterloo: 1576 features; fields: PATH_TYPE
 
-    overpass-api.de failed (HTTP Error 504: Gateway Timeout); retrying
-    overpass.kumi.systems failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass.private.coffee failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass-api.de failed (HTTP Error 502: Bad Gateway); retrying
-    overpass.kumi.systems failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass.private.coffee failed (Expecting value: line 1 column 1 (char 0)); retrying
-  osm_other: tile 0,0 failed
-osm_other: skipped this week (the app keeps last week's)
-    overpass-api.de failed (HTTP Error 504: Gateway Timeout); retrying
-    overpass.kumi.systems failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass.private.coffee failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass-api.de failed (HTTP Error 502: Bad Gateway); retrying
-    overpass.kumi.systems failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass-api.de failed (HTTP Error 502: Bad Gateway); retrying
-    overpass.kumi.systems failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass.private.coffee failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass-api.de failed (HTTP Error 502: Bad Gateway); retrying
-    overpass.kumi.systems failed (Expecting value: line 1 column 1 (char 0)); retrying
-    overpass.private.coffee failed (Expecting value: line 1 column 1 (char 0)); retrying
-  osm_buildings: tile 0,1 failed
-osm_buildings: skipped this week (the app keeps last week's)
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+osm_buildings: 126715 features
+osm_other: 49985 features
 
 street name field: FullStreetName | CartoClass values: {'Local Street': 5943, 'Arterial': 1903, 'Collector': 1806, 'Private': 665, 'Ramp': 152, 'Freeway': 94, 'Rapid Transit': 25, 'Turning Lane': 17, 'Alleyway / Lane': 5, 'Cul-de-Sac': 4}
 lines 29346 {'Local': 6551, 'Collector': 1806, 'Arterial': 1903, 'Trail': 9603, 'Link': 9483}
@@ -55,4 +49,12 @@ weekday 20261222 trips 3423 connections 85770
 saturday 20261219 trips 2340 connections 62104
 sunday 20261220 trips 2037 connections 53747
 transit.json 5651 KB
-no OpenStreetMap places this week: places, water, parks and trees left as they are
+buildings.json 5579 KB
+buildings 103765
+water.json 263 KB
+water 1634 ['Balzer Creek', 'Beaver Creek', 'Blair Creek', 'Blue Springs Pond', 'Board of Education Pond', 'Cedar Creek', 'Churchill Stormwater Management Area', 'Clair Creek', 'Clair Lake', 'Columbia Lake', 'Columbia Stormwater Management Area', 'Conestogo River']
+parks 1317 named 912
+places.json 981 KB
+places {'school': 148, 'facility': 66, 'restroom': 51, 'garden': 58, 'aed': 23, 'grocery': 82, 'pharmacy': 90, 'health': 83, 'food': 1046, 'playground': 465, 'biz': 2958}
+trees.json 248 KB
+trees 12065
