@@ -1,4 +1,4 @@
-Data build 2026-12-19 01:14 UTC
+Data build 2026-12-19 01:29 UTC
 
 agency.txt: 1 rows
 calendar_dates.txt: 12986 rows
@@ -54,7 +54,7 @@ buildings 103765
 water.json 263 KB
 water 1634 ['Balzer Creek', 'Beaver Creek', 'Blair Creek', 'Blue Springs Pond', 'Board of Education Pond', 'Cedar Creek', 'Churchill Stormwater Management Area', 'Clair Creek', 'Clair Lake', 'Columbia Lake', 'Columbia Stormwater Management Area', 'Conestogo River']
 parks 1317 named 912
-places.json 981 KB
-places {'school': 148, 'facility': 66, 'restroom': 51, 'garden': 58, 'aed': 23, 'grocery': 82, 'pharmacy': 90, 'health': 83, 'food': 1046, 'playground': 465, 'biz': 2958}
+places.json 970 KB
+places {'school': 148, 'facility': 66, 'restroom': 51, 'garden': 58, 'aed': 23, 'grocery': 82, 'pharmacy': 90, 'health': 83, 'food': 1046, 'playground': 465, 'biz': 2774}
 trees.json 248 KB
 trees 12065

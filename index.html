@@ -1062,9 +1062,9 @@ let D = {}, map, base, legend, pins = {}, meMarker = null, meCircle = null;
 
 /* ---------- data ---------- */
 // file sizes in bytes, written in by scripts/build_html.py so the loading screen can show real progress
-const DATA_BYTES = {"graph":3228280,"places":1004720,"addresses":4860941,"trees":254193,"transit":5787647,"buildings":5713511,"water":269804,"streetnames":645465};
+const DATA_BYTES = {"graph":3228280,"places":993784,"addresses":4860941,"trees":254193,"transit":5787647,"buildings":5713511,"water":269804,"streetnames":645465};
 // a fingerprint of the data files (also written in by build_html.py): a new data build gets new addresses, so phones never reuse an old copy
-const DATA_VER = "0d07c95412";
+const DATA_VER = "2fb1e26038";
 const SPL = { got:0, sum:Object.values(DATA_BYTES).reduce((a,b) => a+b, 0) };
 function splashAdd(n){ SPL.got += n; const f = $("splashFill"); if(f && SPL.sum) f.style.transform = `scaleX(${Math.min(1, SPL.got/SPL.sum).toFixed(3)})`; }
 function hideSplash(){ const s = $("splash"); if(!s) return; splashAdd(SPL.sum);
