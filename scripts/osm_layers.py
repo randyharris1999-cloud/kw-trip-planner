@@ -136,7 +136,10 @@ def build(SRC, OUT, g):
     print("parks", len(parks), "named", sum(1 for p in parks if p[0]))
 
     # ---------- places ----------
-    title = lambda v: v.replace("_", " ").replace(";", ", ").title()
+    NICE = {"doityourself": "Hardware", "fast_food": "Fast food", "ice_cream": "Ice cream", "place_of_worship": "Place of worship", "car_repair": "Car repair",
+            "estate_agent": "Real estate", "beauty": "Beauty salon", "hairdresser": "Hair salon", "variety_store": "Variety store", "department_store": "Department store",
+            "mall": "Shopping mall", "fuel": "Gas station", "bank": "Bank", "post_office": "Post office", "car_wash": "Car wash", "childcare": "Child care"}
+    title = lambda v: NICE.get(v) or v.replace("_", " ").replace(";", ", ").capitalize()
     def addr(t):
         n, s = t.get("addr:housenumber", ""), t.get("addr:street", "")
         return f"{n} {s}".strip() if s else ""
@@ -161,6 +164,8 @@ def build(SRC, OUT, g):
         if t.get("emergency") == "defibrillator": return "aed", t.get("defibrillator:location", "")
         if le == "playground": return "playground", "Playground"
         if t.get("name") and (a or sh or t.get("office") or he or t.get("craft") or t.get("tourism") or le):
+            if t.get("tourism") in ("information", "viewpoint", "picnic_site", "artwork") and not (a or sh): return None, None
+            if le in ("pitch", "track", "picnic_table", "slipway", "firepit", "outdoor_seating", "common") and not (a or sh): return None, None
             if a in ("parking", "bench", "waste_basket", "bicycle_parking", "parking_entrance", "vending_machine", "post_box", "recycling", "shelter", "telephone", "atm", "drinking_water", "fountain", "charging_station", "parking_space", "motorcycle_parking", "loading_dock"): return None, None
             return "biz", title(sh or a or t.get("office") or he or t.get("craft") or t.get("tourism") or le)
         return None, None
