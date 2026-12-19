@@ -7,9 +7,9 @@ def build(SRC, OUT, g):
     proj, unproj, nearest_node, NX, NY, ngrid, NCELL, dump, E5, KX, KY = (g[k] for k in
         ("proj", "unproj", "nearest_node", "NX", "NY", "ngrid", "NCELL", "dump", "E5", "KX", "KY"))
     pb, po = os.path.join(SRC, "osm_buildings.json"), os.path.join(SRC, "osm_other.json")
-    if not (os.path.exists(pb) and os.path.exists(po)):
-        print("no OpenStreetMap sources: basemap layers left as they are"); return False
-    els = json.load(open(po))["elements"]; bels = json.load(open(pb))["elements"]
+    if not os.path.exists(po):
+        print("no OpenStreetMap places this week: places, water, parks and trees left as they are"); return False
+    els = json.load(open(po))["elements"]; bels = json.load(open(pb))["elements"] if os.path.exists(pb) else None
     INSIDE = 400   # metres from the walking network: anything further is outside Kitchener-Waterloo
 
     # ---------- geometry helpers ----------
@@ -80,13 +80,14 @@ def build(SRC, OUT, g):
 
     # ---------- buildings ----------
     bl = []
-    for el in bels:
+    for el in (bels or []):
         for outer, _ in polys_of(el):
             c = outer[0]
             if not in_kw(*c) or area_m2(outer) < 12: continue
             flat, n = thin(outer, 1.2)
             if n >= 3: bl.append(flat)
-    dump("buildings", bl); print("buildings", len(bl))
+    if bels is not None: dump("buildings", bl); print("buildings", len(bl))
+    else: print("no OpenStreetMap buildings this week: buildings left as they are")
 
     # ---------- water: lakes, ponds, river banks, and creeks drawn as lines ----------
     wl = []; WIDTH = {"river": 9, "canal": 5, "stream": 2.5}
