@@ -394,8 +394,12 @@ for rid in rids:
 transit["shapes"] = shapes; transit["tshapes"] = tshapes
 dump("transit", transit)
 
-# ---------------- basemap layers still to come: empty files, never overwriting ones already added ----------------
-EMPTY = {"places": {"parks": [], "school": [], "facility": [], "restroom": [], "garden": [], "aed": [], "grocery": [], "pharmacy": [], "health": [], "food": [], "playground": []},
+# ---------------- OpenStreetMap: buildings, water, parks, trees and places (business search) ----------------
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import osm_layers
+done = osm_layers.build(SRC, OUT, globals())
+# without OpenStreetMap sources: empty files, never overwriting ones already there
+EMPTY = {"places": {"parks": [], "school": [], "facility": [], "restroom": [], "garden": [], "aed": [], "grocery": [], "pharmacy": [], "health": [], "food": [], "playground": [], "biz": []},
          "trees": {"species": [], "lon": [], "lat": [], "sp": [], "dbh": []}, "buildings": [], "water": []}
 for name, obj in EMPTY.items():
-    if not os.path.exists(os.path.join(OUT, name + ".json")): dump(name, obj)
+    if not done and not os.path.exists(os.path.join(OUT, name + ".json")): dump(name, obj)

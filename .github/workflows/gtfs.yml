@@ -1,12 +1,13 @@
 # Rebuilds the app's data every Monday (and on demand from the Actions tab, or when the build scripts change):
-# the GRT schedule, then the Kitchener-Waterloo walking network, addresses and street names, then index.html.
+# the GRT schedule, the Kitchener-Waterloo walking network, addresses and street names, OpenStreetMap places
+# and basemap layers, then index.html.
 name: Update GRT schedule and map data
 on:
   schedule: [{ cron: '17 9 * * 1' }]
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/build_data.py', 'scripts/merge_gtfs.py', 'scripts/fetch_region.py', 'scripts/build_gtfs.py', '.github/workflows/gtfs.yml']
+    paths: ['scripts/build_data.py', 'scripts/merge_gtfs.py', 'scripts/fetch_osm.py', 'scripts/osm_layers.py', 'scripts/fetch_region.py', 'scripts/build_gtfs.py', '.github/workflows/gtfs.yml']
 permissions:
   contents: write
 concurrency: { group: data-build, cancel-in-progress: false }
@@ -29,13 +30,15 @@ jobs:
         run: python3 scripts/build_gtfs.py gtfs data/gtfs
       - name: Download Region of Waterloo and City layers
         run: python3 scripts/fetch_region.py sources 2>&1 | tee fetch.log
+      - name: Download OpenStreetMap data (businesses, places, buildings, water, parks)
+        run: python3 scripts/fetch_osm.py sources 2>&1 | tee osm.log
       - name: Build map and transit data
         run: python3 scripts/build_data.py sources data 2>&1 | tee build.log
       - name: Build index.html
         run: python3 scripts/build_html.py
       - name: Commit if changed
         run: |
-          { echo "Data build $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat merge.log; echo; cat fetch.log; echo; cat build.log; } > data/build-log.txt
+          { echo "Data build $(date -u '+%Y-%m-%d %H:%M UTC')"; echo; cat merge.log; echo; cat fetch.log; echo; cat osm.log; echo; cat build.log; } > data/build-log.txt
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add data index.html
           git diff --cached --quiet || (git commit -m "Update GRT schedule and map data" && git push)

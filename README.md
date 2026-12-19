@@ -21,6 +21,7 @@ The same as Guelph Transit Planner:
 | Service alerts | GRT GTFS-realtime `…/api/alerts` through the same Worker | Every 2 minutes |
 | Streets, trails, addresses | Region of Waterloo Open Data | Every Monday (GitHub Action) |
 | Walkways and pathways | City of Kitchener Walkability layer, City of Waterloo Trails and Pathways | Every Monday (GitHub Action) |
+| Businesses and places (search and the Layers menu), buildings, water, parks, trees | © OpenStreetMap contributors (ODbL), through Overpass: `scripts/fetch_osm.py`, built by `scripts/osm_layers.py` | Every Monday (GitHub Action) |
 
 Only Kitchener and Waterloo are on the map. GRT stops more than 300 m from a Kitchener or Waterloo street (Cambridge, the townships) are left out.
 
@@ -28,9 +29,13 @@ GRT's old combined live feeds (`…/api/vehiclepositions` and `…/tripupdates` 
 
 Route colours: GRT's schedule gives every route the same blue, so the app gives each route its own colour from a fixed palette (ION light rail dark blue, ION bus lighter blue).
 
-## Still to add
+## Search
 
-The basemap layers are empty for now: `data/buildings.json`, `data/water.json`, `data/trees.json` and `data/places.json` (parks, schools, libraries, shops and so on). The app draws streets and trails without them. The build never overwrites these files, so they can be filled in later in the same formats as 15-Minute Guelph's (`build_extra.py` and `build_data.py` there).
+The From and To boxes find addresses, stops and stations, and any named business or place in OpenStreetMap: shops, restaurants, banks, offices, clinics, schools, libraries, parks. OpenStreetMap is good in Kitchener-Waterloo but not complete: a business that's missing there is missing here. Anyone can add one at openstreetmap.org, and it shows up after the next Monday build.
+
+## Swapping in Region and City layers
+
+Buildings, water, parks and trees come from OpenStreetMap for now. Any of them can switch to a Region of Waterloo, City of Kitchener or City of Waterloo layer (an ArcGIS REST layer address) by adding it to `scripts/fetch_region.py` and building it in `scripts/build_data.py` instead.
 
 ## What's in the folder
 
@@ -42,7 +47,9 @@ The basemap layers are empty for now: `data/buildings.json`, `data/water.json`, 
 | `scripts/merge_gtfs.py` | Joins GRT's bus and ION schedules |
 | `scripts/build_gtfs.py` | GRT GTFS → `data/gtfs/*.json` |
 | `scripts/fetch_region.py` | Downloads the Region and City layers into `sources/` |
+| `scripts/fetch_osm.py` | Downloads OpenStreetMap data into `sources/` |
 | `scripts/build_data.py` | Builds `data/graph.json`, `addresses.json`, `streetnames.json` and `transit.json` |
+| `scripts/osm_layers.py` | Builds `data/places.json`, `buildings.json`, `water.json` and `trees.json` from OpenStreetMap |
 | `scripts/build_html.py` | Joins `src/` into `index.html` |
 | `scripts/build_icons.py` | Makes `icons/` and `manifest.webmanifest` (needs Playwright) |
 | `data/build-log.txt` | What the last data build found (counts, field names, service days) |

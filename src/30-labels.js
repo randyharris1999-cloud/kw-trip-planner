@@ -36,6 +36,6 @@ function drawLabels(ctx,X,Y,z,size,C){
       let ang=Math.atan2(dy,dx); if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;
       if(put(s.name,mx,my,ang,font,C.label)){ if(!prev) placed.set(s.name,[[mx,my]]); else prev.push([mx,my]); } }
   }
-  if(z>=15 && !cityWide()){ for(const p of D.parks){ const x=X(p.mx), y=Y(p.my); if(x<0||y<0||x>size.x||y>size.y) continue; if(p.area < (z>=16? 2000 : 15000)) continue;
+  if(z>=15 && !cityWide()){ for(const p of D.parks){ const x=X(p.mx), y=Y(p.my); if(!p.name||x<0||y<0||x>size.x||y>size.y) continue; if(p.area < (z>=16? 2000 : 15000)) continue;
       put(p.name, x, y, 0, "italic 500 11px "+css("--f-body"), C.trail); } }
 }

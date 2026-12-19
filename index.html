@@ -1049,7 +1049,7 @@ function drawLabels(ctx,X,Y,z,size,C){
       let ang=Math.atan2(dy,dx); if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;
       if(put(s.name,mx,my,ang,font,C.label)){ if(!prev) placed.set(s.name,[[mx,my]]); else prev.push([mx,my]); } }
   }
-  if(z>=15 && !cityWide()){ for(const p of D.parks){ const x=X(p.mx), y=Y(p.my); if(x<0||y<0||x>size.x||y>size.y) continue; if(p.area < (z>=16? 2000 : 15000)) continue;
+  if(z>=15 && !cityWide()){ for(const p of D.parks){ const x=X(p.mx), y=Y(p.my); if(!p.name||x<0||y<0||x>size.x||y>size.y) continue; if(p.area < (z>=16? 2000 : 15000)) continue;
       put(p.name, x, y, 0, "italic 500 11px "+css("--f-body"), C.trail); } }
 }
 
@@ -1124,7 +1124,7 @@ function decode(){
   // places (searchable, and drawn as small icons when zoomed in)
   const P = D.places; D.pts = {};
   const mk = r => ({name:r[0], addr:r[1], lon:r[2]/1e5, lat:r[3]/1e5, node:r[4], conn:r[5], extra:r[6], mx:mercX(r[2]/1e5), my:mercY(r[3]/1e5)});
-  for(const k of ["school","facility","restroom","garden","aed",...OSM_CATS]) D.pts[k] = (P[k]||[]).map(mk);
+  for(const k of ["school","facility","restroom","garden","aed","biz",...OSM_CATS]) D.pts[k] = (P[k]||[]).map(mk);
   D.parks = P.parks.map(p => { const rings = p[4].map(fl => { const xs=[],ys=[]; for(let j=0;j<fl.length;j+=2){ xs.push(mercX(fl[j]/1e5)); ys.push(mercY(fl[j+1]/1e5)); } return [xs,ys]; });
     let cx=0,cy=0,n=0; rings.forEach(r=>{ r[0].forEach((x,i)=>{cx+=x;cy+=r[1][i];n++;}); });
     return {name:p[0], addr:p[1], area:p[2], access:p[3], rings, mx:cx/n, my:cy/n}; });
@@ -1293,7 +1293,7 @@ function nearestAddress(lat,lon){ const x=(lon-LON0)*KX, y=(lat-LAT0)*KY; let be
 const epAddress = i => ({label:D.addresses.text[i], lat:D.addresses.lat[i]/1e5, lon:D.addresses.lon[i]/1e5, node:D.addresses.node[i], conn:D.addresses.conn[i]});
 const epStop = si => { const s=D.stops[si]; return {label:s.name, sub:"Stop #"+s.code, lat:s.lat, lon:s.lon, node:s.node, conn:s.conn, stop:si, sn:snapOf(s)}; };
 function epPoint(lat, lon, label){ const [node, conn] = nearestNodeLL(lon, lat); return {label, lat, lon, node, conn:Math.round(conn)}; }
-const PLACE_LABEL = {school:"School", facility:"", restroom:"Restroom", garden:"Community garden", grocery:"Grocery", pharmacy:"Pharmacy", health:"Clinic", food:"Café or restaurant", playground:"Playground", aed:null};
+const PLACE_LABEL = {school:"School", facility:"", restroom:"Restroom", garden:"Community garden", grocery:"Grocery", pharmacy:"Pharmacy", health:"Clinic", food:"Café or restaurant", playground:"Playground", aed:null, biz:""};   // biz: every other named business from OpenStreetMap (search only, not a layer)
 // where a place is: its own address, else the closest street address within 250 m, else the closest street
 function placeWhere(p, lat, lon){ if(p.addr) return p.addr;
   const x=(lon-LON0)*KX, y=(lat-LAT0)*KY; let best=-1, bd=250*250;
@@ -1304,8 +1304,8 @@ function placeWhere(p, lat, lon){ if(p.addr) return p.addr;
   return nm ? "near " + nm : ""; }
 function buildPlaces(){ D.placeIdx = []; const all = [];
   for(const [k,lbl] of Object.entries(PLACE_LABEL)){ if(lbl===null) continue; for(const p of D.pts[k]||[]){ if(!p.name || /^playground$/i.test(p.name)) continue;
-    all.push({p, type: (k==="food" || k==="health") && typeof p.extra==="string" && p.extra ? p.extra.replace(/^Cafe$/,"Café").replace(/^Doctors?$/,"Doctor's office") : lbl || p.extra || "", rank: k==="facility" || k==="school" ? 0 : ["restroom","garden","playground"].includes(k) ? 2 : 1, lat:p.lat, lon:p.lon, ep:() => ({lat:p.lat, lon:p.lon, node:p.node, conn:p.conn})}); } }
-  for(const p of D.parks){ const [lat, lon] = unmerc(p.mx, p.my); all.push({p, type:"Park", rank:0, lat, lon, ep:() => { const e=epPoint(lat, lon, p.name); if(p.access.length){ e.node=p.access[0]; e.conn=0; e.access=p.access[0]; } return e; }}); }
+    all.push({p, type: (k==="food" || k==="health" || k==="biz") && typeof p.extra==="string" && p.extra ? p.extra.replace(/^Cafe$/,"Café").replace(/^Doctors?$/,"Doctor's office") : lbl || p.extra || "", rank: k==="facility" || k==="school" ? 0 : ["restroom","garden","playground"].includes(k) ? 2 : 1, lat:p.lat, lon:p.lon, ep:() => ({lat:p.lat, lon:p.lon, node:p.node, conn:p.conn})}); } }
+  for(const p of D.parks){ if(!p.name) continue; const [lat, lon] = unmerc(p.mx, p.my); all.push({p, type:"Park", rank:0, lat, lon, ep:() => { const e=epPoint(lat, lon, p.name); if(p.access.length){ e.node=p.access[0]; e.conn=0; e.access=p.access[0]; } return e; }}); }
   const count = new Map(); for(const r of all){ const k=r.p.name.toLowerCase(); count.set(k, (count.get(k)||0)+1); }
   const seen = new Set();
   for(const r of all){ const name=r.p.name, where=placeWhere(r.p, r.lat, r.lon), dup = count.get(name.toLowerCase()) > 1;
