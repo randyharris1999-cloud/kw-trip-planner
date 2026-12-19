@@ -10,26 +10,31 @@ let D = {}, map, base, legend, pins = {}, meMarker = null, meCircle = null;
 const DATA_BYTES = /*DATA_BYTES*/{};
 // a fingerprint of the data files (also written in by build_html.py): a new data build gets new addresses, so phones never reuse an old copy
 const DATA_VER = /*DATA_VER*/"";
-const SPL = { got:0, sum:Object.values(DATA_BYTES).reduce((a,b) => a+b, 0) };
+// buildings, water and trees only decorate the map: they load after the app opens, so it's usable sooner
+const LATER = ["buildings","water","trees"];
+const SPL = { got:0, sum:Object.entries(DATA_BYTES).filter(([n]) => !LATER.includes(n)).reduce((a,[,b]) => a+b, 0) };
 function splashAdd(n){ SPL.got += n; const f = $("splashFill"); if(f && SPL.sum) f.style.transform = `scaleX(${Math.min(1, SPL.got/SPL.sum).toFixed(3)})`; }
 function hideSplash(){ const s = $("splash"); if(!s) return; splashAdd(SPL.sum);
   requestAnimationFrame(() => requestAnimationFrame(() => { s.classList.add("done"); setTimeout(() => s.remove(), 350); })); }
 function splashError(){ $("splashMsg").textContent = "Couldn't load the map data. Check your connection and try again.";
   $("splashRetry").hidden = false; $("splashRetry").onclick = () => location.reload(); }
 // fetch a data file, counting bytes as they arrive
-async function getData(n){
+async function getData(n, quiet=false){
   const r = await fetch("data/" + n + ".json" + (DATA_VER ? "?v=" + DATA_VER : "")); if(!r.ok) throw new Error(n);
-  if(!r.body || !r.body.getReader){ const j = await r.json(); splashAdd(DATA_BYTES[n] || 0); return j; }
+  if(quiet || !r.body || !r.body.getReader){ const j = await r.json(); if(!quiet) splashAdd(DATA_BYTES[n] || 0); return j; }
   const rd = r.body.getReader(), parts = []; let len = 0;
   for(;;){ const {done, value} = await rd.read(); if(done) break; parts.push(value); len += value.length; splashAdd(value.length); }
   const buf = new Uint8Array(len); let o = 0; for(const p of parts){ buf.set(p, o); o += p.length; }
   return JSON.parse(new TextDecoder().decode(buf));
 }
 async function load(){
-  const names = ["graph","places","addresses","trees","transit","buildings","water","streetnames"];
+  const names = ["graph","places","addresses","transit","streetnames"];
+  D.buildings = []; D.water = []; D.trees = {lon:[], lat:[]};
+  const later = Promise.all(LATER.map(n => getData(n, true).catch(() => null)));   // starts now, alongside the rest
   const res = await Promise.all(names.map(getData));
   names.forEach((n,i) => D[n] = res[i]);
   decode();
+  later.then(r => { LATER.forEach((n,i) => { if(r[i]) D[n] = r[i]; }); decodeBase(); if(base) base.draw(); });
   // hills (LIDAR): optional, the app works on flat ground without them
   try { const ev = await getData("elev");
     if(ev.cab.length === D.E){ D.cAB = Float64Array.from(ev.cab, v => v/10); D.cBA = Float64Array.from(ev.cba, v => v/10);
@@ -49,6 +54,8 @@ function drawHills(ctx,X,Y,z){ if(!HILL || !SHOWP.has("hills")) return; const [w
   const x0=X(mercX(w)), x1=X(mercX(e)), y0=Y(mercY(n)), y1=Y(mercY(s));
   ctx.save(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.globalAlpha = z>=17 ? .35 : z>=16 ? .55 : z>=15 ? .8 : 1;
   ctx.drawImage(hillCanvas(isDark()), x0, y0, x1-x0, y1-y0); ctx.restore(); }
+// delta-encoded lon/lat ring -> web-mercator xs, ys
+const decRing = fl => { const xs=[],ys=[]; let x=0,y=0; for(let j=0;j<fl.length;j+=2){ x+=fl[j]; y+=fl[j+1]; xs.push(mercX(x/1e5)); ys.push(mercY(y/1e5)); } return [xs,ys]; };
 function decode(){
   const g = D.graph; const N = g.nodes.length / 2; D.N = N;
   D.nlon = new Float64Array(N); D.nlat = new Float64Array(N); D.nmx = new Float64Array(N); D.nmy = new Float64Array(N);
@@ -79,9 +86,6 @@ function decode(){
   for(let i=0;i<NA;i++){ const lon=A.lon[i]/1e5, lat=A.lat[i]/1e5; D.amx[i]=mercX(lon); D.amy[i]=mercY(lat); D.ax[i]=(lon-LON0)*KX; D.ay[i]=(lat-LAT0)*KY; }
   D.akey = A.text.map(t => t.toLowerCase());
   D.agrid = new Map(); for(let i=0;i<NA;i++){ const k=Math.floor(D.ax[i]/100)+":"+Math.floor(D.ay[i]/100); let a=D.agrid.get(k); if(!a) D.agrid.set(k,a=[]); a.push(i); }
-  // trees (basemap)
-  const T = D.trees; const NT = T.lon.length; D.NT = NT; D.tmx = new Float64Array(NT); D.tmy = new Float64Array(NT);
-  for(let i=0;i<NT;i++){ D.tmx[i]=mercX(T.lon[i]/1e5); D.tmy[i]=mercY(T.lat[i]/1e5); }
   // transit
   const R = D.transit;
   D.stops = R.stops.map((s,i) => ({i, code:s[0], name:s[1], lon:s[2]/1e5, lat:s[3]/1e5, node:s[4], conn:s[5], mx:mercX(s[2]/1e5), my:mercY(s[3]/1e5), key:s[1].toLowerCase()}));
@@ -90,13 +94,18 @@ function decode(){
   D.days = {};
   for(const [k,v] of Object.entries(R.days)) D.days[k] = { trips:v.trips, ids:v.ids || [], shape:v.shape || null, head:v.head, headsigns:v.headsigns, c:Int32Array.from(v.conns) };
   D.shapes = R.shapes.map(([ri, fl]) => { const xs=[],ys=[]; for(let j=0;j<fl.length;j+=2){ xs.push(mercX(fl[j]/1e5)); ys.push(mercY(fl[j+1]/1e5)); } return {route:ri, xs, ys}; });
-  // basemap
-  const decRing = fl => { const xs=[],ys=[]; let x=0,y=0; for(let j=0;j<fl.length;j+=2){ x+=fl[j]; y+=fl[j+1]; xs.push(mercX(x/1e5)); ys.push(mercY(y/1e5)); } return [xs,ys]; };
-  D.bld = D.buildings.map(fl => { const [xs,ys]=decRing(fl); return {xs,ys,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}; });
-  D.wat = D.water.map(([name,area,rings]) => { const rr=rings.map(decRing); const [xs,ys]=rr[0]; return {name:name.replace(/\s*\(.*\)/,""), area, rings:rr, x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}; });
   D.snames = D.streetnames.names;
   D.hwy = (D.streetnames.hwy||[]).map(([ramp,fl]) => { const [xs,ys]=decRing(fl); return {ramp, xs, ys}; });
   D.sseg = D.streetnames.segs.map(([ni,cls,fl]) => { const [xs,ys]=decRing(fl); return {name:D.snames[ni], cls, xs, ys}; }).sort((a,b)=>b.cls-a.cls);
+  decodeBase();
+}
+// basemap decoration: trees, buildings, water (again once they arrive)
+function decodeBase(){
+  const T = D.trees; const NT = T.lon.length; D.NT = NT; D.tmx = new Float64Array(NT); D.tmy = new Float64Array(NT);
+  for(let i=0;i<NT;i++){ D.tmx[i]=mercX(T.lon[i]/1e5); D.tmy[i]=mercY(T.lat[i]/1e5); }
+  // basemap
+  D.bld = D.buildings.map(fl => { const [xs,ys]=decRing(fl); return {xs,ys,x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}; });
+  D.wat = D.water.map(([name,area,rings]) => { const rr=rings.map(decRing); const [xs,ys]=rr[0]; return {name:name.replace(/\s*\(.*\)/,""), area, rings:rr, x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}; });
   D.trailNodes = [];
 }
 
